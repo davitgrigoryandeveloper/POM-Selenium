@@ -22,8 +22,9 @@ class ActionBot:
     def _resolve_step_name(step_name: str | None, fallback: str) -> str:
         return step_name or fallback
 
-    def _wait_present(self, by: Locator) -> WebElement:
-        return self.wait.until(EC.presence_of_element_located(by))
+    def _wait_present(self, by: Locator, timeout: int | None = None) -> WebElement:
+        wait = self.wait if timeout is None else WebDriverWait(self.driver, timeout)
+        return wait.until(EC.presence_of_element_located(by))
 
     def _wait_clickable(self, by: Locator) -> WebElement:
         return self.wait.until(EC.element_to_be_clickable(by))
@@ -58,10 +59,10 @@ class ActionBot:
             element.clear()
             element.send_keys(text)
 
-    def element_text(self, by: Locator, step_name: str | None = None) -> str:
+    def element_text(self, by: Locator, step_name: str | None = None, timeout: int | None = None) -> str:
         label = self._resolve_step_name(step_name, f'Get element text: {by}')
         with allure.step(label):
-            return self._wait_present(by).text
+            return self._wait_present(by, timeout=timeout).text
 
     def scroll_to_element(self, by: Locator, step_name: str | None = None) -> None:
         label = self._resolve_step_name(step_name, f'Scroll to element: {by}')
@@ -81,7 +82,7 @@ class ActionBot:
             y: int,
             step_name: str | None = None,
     ) -> None:
-        label = self._resolve_step_name(step_name,f'Scroll from element {by} by x={x}, y={y}')
+        label = self._resolve_step_name(step_name, f'Scroll from element {by} by x={x}, y={y}')
         with allure.step(label):
             element = self._wait_present(by)
             scroll_origin = ScrollOrigin.from_element(element)
